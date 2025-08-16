@@ -1,0 +1,58 @@
+import os
+import base64
+from groq import Groq
+
+# Load API key directly from the script.
+# NOTE: It's a best practice to use environment variables for keys in real applications
+# to prevent them from being exposed in your code.
+GROQ_API_KEY = "p"
+
+# Initialize client with the API key
+try:
+    Client = Groq(api_key=GROQ_API_KEY)
+except Exception as e:
+    print(f"Error initializing Groq client: {e}")
+    # Exit the script or handle the error gracefully
+    exit()
+
+# Image path (make sure this path is correct on your system)
+# Using a raw string (r"...") is good for Windows paths to avoid backslash issues.
+image_path = r"C:\Users\SHARIF\Downloads\python17\python\Ai-doctor-chatbot\acne.jpg"
+
+# Ensure the image file exists before trying to open it
+if not os.path.exists(image_path):
+    print(f"Error: The image file was not found at {image_path}")
+    exit()
+
+# Encode image to base64
+with open(image_path, "rb") as image_file:
+    encoded_image = base64.b64encode(image_file.read()).decode("utf-8")
+
+# Query
+query = "Is there something wrong with my face?"
+# Note: Groq models are not prefixed with 'openai/'. The correct model name would be a Groq model, like "llama3-8b-8192".
+# I've commented out the model you used and replaced it with a valid Groq model name for demonstration purposes.
+# model = "openai/gpt-oss-120b"
+model = "gemma2-9b-it"
+
+messages = [
+    {
+        "role": "user",
+        "content": [
+            {"type": "text", "text": query},
+            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{encoded_image}"}}
+        ]
+    }
+]
+
+# Send request and handle potential errors
+try:
+    chat_completion = Client.chat.completions.create(
+        messages=messages,
+        model=model
+    )
+    print(chat_completion.choices[0].message.content)
+
+except Exception as e:
+    print(f"An error occurred during API call: {e}")
+
